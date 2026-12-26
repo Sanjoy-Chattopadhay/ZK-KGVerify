@@ -256,6 +256,15 @@ def stage_train(state: dict, cfg: dict, resume: bool) -> dict:
     # Apply profile to the shared config object the trainer reads.
     C.NUM_EPOCHS = cfg["epochs"]
     C.EMBEDDING_DIM = cfg["embedding_dim"]
+    if cfg.get("early_stop") is not None:
+        C.EARLY_STOPPING = cfg["early_stop"]
+    if cfg.get("early_stop_patience") is not None:
+        C.EARLY_STOP_PATIENCE = cfg["early_stop_patience"]
+    if cfg.get("early_stop_min_delta") is not None:
+        C.EARLY_STOP_MIN_DELTA = cfg["early_stop_min_delta"]
+    print(f"  early stopping: "
+          + (f"patience {C.EARLY_STOP_PATIENCE}, min delta {C.EARLY_STOP_MIN_DELTA}"
+             if C.EARLY_STOPPING else f"disabled -- full {C.NUM_EPOCHS} epochs"))
     C.EVAL_MAX = cfg["eval_max"]
 
     CHECKPOINTS.mkdir(exist_ok=True)
@@ -274,7 +283,13 @@ def stage_train(state: dict, cfg: dict, resume: bool) -> dict:
         all_results[ds_name] = {}
 
         for model_name in cfg["models"]:
-            tag = f"{ds_name}__{model_name}__d{cfg['embedding_dim']}__e{cfg['epochs']}"
+            # The stopping rule is part of what produced these weights, so it
+            # belongs in the filename. Without it, changing the patience and
+            # re-running silently resumes the previous, differently-trained
+            # checkpoint and reports it as the new result.
+            stop_tag = (f"p{C.EARLY_STOP_PATIENCE}" if C.EARLY_STOPPING else "full")
+            tag = (f"{ds_name}__{model_name}__d{cfg['embedding_dim']}"
+                   f"__e{cfg['epochs']}__{stop_tag}")
             ckpt = CHECKPOINTS / f"{tag}.pt"
             meta = CHECKPOINTS / f"{tag}.json"
 
@@ -541,6 +556,18 @@ def main() -> None:
                     help="Reuse an already-deployed contract at this address.")
     ap.add_argument("--no-resume", action="store_true",
                     help="Ignore existing checkpoints and retrain.")
+    # Early stopping is part of the experimental protocol, so it belongs on
+    # the command line and in the run manifest rather than hand-edited into
+    # configs/config.py before a run. Whatever is used here applies to every
+    # model: loosening the criterion for the weaker models only would be
+    # selective tuning, and the resulting table would not be comparable.
+    ap.add_argument("--early-stop-patience", type=int, default=None,
+                    help="Epochs without improvement before stopping "
+                         "(default: the value in configs/config.py).")
+    ap.add_argument("--early-stop-min-delta", type=float, default=None,
+                    help="Loss improvement that counts as progress.")
+    ap.add_argument("--no-early-stop", action="store_true",
+                    help="Train the full epoch budget for every model.")
     ap.add_argument("--num-onchain", type=int, default=None,
                     help="Override the profile's on-chain record count.")
     # Checkpoint filenames encode dataset, model, dim and epochs. Overriding
@@ -563,6 +590,9 @@ def main() -> None:
     cfg = dict(PROFILES[args.profile])
     if args.num_onchain is not None:
         cfg["num_onchain"] = args.num_onchain
+    cfg["early_stop"] = False if args.no_early_stop else None
+    cfg["early_stop_patience"] = args.early_stop_patience
+    cfg["early_stop_min_delta"] = args.early_stop_min_delta
     for field, raw in (("models", args.models), ("datasets", args.datasets)):
         if raw is None:
             continue

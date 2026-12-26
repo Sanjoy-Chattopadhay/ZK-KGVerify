@@ -214,11 +214,26 @@ def embedding_aux_digest(embedding) -> bytes:
     return hash_embedding(embedding).to_bytes(32, "big")
 
 
+def deployment_domain(chain_id: int, contract_address: str) -> bytes:
+    """abi.encodePacked(block.chainid, address(this)) for ZKKGVerifyV3.
+
+    Prefixing the challenge with it stops a proof accepted by one deployment
+    from being replayed on another chain or another copy of the contract.
+    Empty bytes reproduce the V2 challenge.
+    """
+    addr = contract_address[2:] if contract_address.startswith("0x") else contract_address
+    raw = bytes.fromhex(addr)
+    if len(raw) != 20:
+        raise ValueError("contract address must be 20 bytes")
+    return int(chain_id).to_bytes(32, "big") + raw
+
+
 def hash_challenge(
     C_xy: Tuple[int, int],
     A_xy: Tuple[int, int],
     prediction_hash: str,
     model_id: str,
+    domain: bytes = b"",
 ) -> int:
     """Fiat-Shamir challenge, byte-identical to the Solidity implementation.
 
@@ -233,11 +248,42 @@ def hash_challenge(
     """
     ph = prediction_hash[2:] if prediction_hash.startswith("0x") else prediction_hash
     payload = (
-        C_xy[0].to_bytes(32, "big")
+        domain
+        + C_xy[0].to_bytes(32, "big")
         + C_xy[1].to_bytes(32, "big")
         + A_xy[0].to_bytes(32, "big")
         + A_xy[1].to_bytes(32, "big")
         + bytes.fromhex(ph)
+        + model_id.encode()
+    )
+    return int.from_bytes(keccak(payload), "big") % N
+
+
+REG_TAG = b"ZK-KGVerify-register-v3"
+
+
+def hash_registration_challenge(
+    domain: bytes,
+    owner: str,
+    C_xy: Tuple[int, int],
+    A_xy: Tuple[int, int],
+    weight_digest: str,
+    model_id: str,
+) -> int:
+    """Challenge for the V3 registration proof; matches
+    ZKKGVerifyV3.registrationChallenge (abi.encodePacked, owner as 20 bytes).
+    """
+    o = owner[2:] if owner.startswith("0x") else owner
+    wd = weight_digest[2:] if weight_digest.startswith("0x") else weight_digest
+    payload = (
+        REG_TAG
+        + domain
+        + bytes.fromhex(o)
+        + C_xy[0].to_bytes(32, "big")
+        + C_xy[1].to_bytes(32, "big")
+        + A_xy[0].to_bytes(32, "big")
+        + A_xy[1].to_bytes(32, "big")
+        + bytes.fromhex(wd)
         + model_id.encode()
     )
     return int.from_bytes(keccak(payload), "big") % N
@@ -364,6 +410,7 @@ class ZKProof:
     triple: Tuple[int, int, int]
     aux_digest: str = "0x" + "00" * 32
     proof_size_bytes: int = 0
+    domain: bytes = b""  # deployment the proof is bound to (V3); empty for V2
 
     # ---- serialisation used by the on-chain verifier ----
 
@@ -415,6 +462,8 @@ def generate_proof(
     triple: Tuple[int, int, int],
     model_id: Optional[str] = None,
     embedding_vector=None,
+    domain: bytes = b"",
+    aux: Optional[bytes] = None,
 ) -> ZKProof:
     """Prove knowledge of the opening of a *registered* model commitment,
     with the prediction bound into the challenge.
@@ -435,13 +484,14 @@ def generate_proof(
     k_r = secrets.randbelow(N)
     A_xy = _point_to_ints(add(multiply(G1, k_v), multiply(H_POINT, k_r)))
 
-    aux = (
-        embedding_aux_digest(embedding_vector)
-        if embedding_vector is not None
-        else bytes(32)
-    )
+    if aux is None:
+        aux = (
+            embedding_aux_digest(embedding_vector)
+            if embedding_vector is not None
+            else bytes(32)
+        )
     pred_hash = hash_prediction(triple, prediction_score, aux)
-    e = hash_challenge(C_xy, A_xy, pred_hash, mid)
+    e = hash_challenge(C_xy, A_xy, pred_hash, mid, domain)
 
     proof = ZKProof(
         commitment_xy=C_xy,
@@ -455,9 +505,39 @@ def generate_proof(
         score=float(prediction_score),
         triple=tuple(int(x) for x in triple),
         aux_digest="0x" + aux.hex(),
+        domain=domain,
     )
     proof.proof_size_bytes = len(proof.wire_bytes())
     return proof
+
+
+def rebind_proof(model_commitment: "ModelCommitment", proof: ZKProof, domain: bytes) -> ZKProof:
+    """Re-prove the same prediction (same triple, score and aux) for a deployment."""
+    return generate_proof(
+        model_commitment, proof.score, proof.triple, proof.model_id,
+        domain=domain, aux=bytes.fromhex(proof.aux_digest[2:]),
+    )
+
+
+def registration_proof(
+    model_commitment: "ModelCommitment", domain: bytes, owner: str
+) -> dict:
+    """Schnorr proof of knowledge of the opening, bound to `owner` and the
+    deployment, as ZKKGVerifyV3.registerModel requires. A front-runner who
+    resends these arguments from another address fails the check.
+    """
+    C_xy = model_commitment.commitment_xy
+    k_v = secrets.randbelow(N)
+    k_r = secrets.randbelow(N)
+    A_xy = _point_to_ints(add(multiply(G1, k_v), multiply(H_POINT, k_r)))
+    e = hash_registration_challenge(
+        domain, owner, C_xy, A_xy, model_commitment.weight_digest, model_commitment.model_id
+    )
+    return {
+        "A": list(A_xy),
+        "sv": (k_v + e * model_commitment.value_scalar) % N,
+        "sr": (k_r + e * model_commitment.randomness) % N,
+    }
 
 
 def verify_proof(proof: ZKProof) -> bool:
@@ -476,6 +556,7 @@ def verify_proof(proof: ZKProof) -> bool:
         proof.announcement_xy,
         proof.prediction_hash,
         proof.model_id,
+        proof.domain,
     )
     if e != proof.challenge:
         return False
@@ -567,6 +648,7 @@ def _clone(proof: ZKProof, **overrides) -> ZKProof:
         "triple": proof.triple,
         "aux_digest": proof.aux_digest,
         "proof_size_bytes": proof.proof_size_bytes,
+        "domain": proof.domain,
     }
     data.update(overrides)
     return ZKProof(**data)
@@ -633,7 +715,8 @@ def unregistered_model(proof: ZKProof) -> ZKProof:
     rogue = commit_model(
         hashlib_sha256_hex(secrets.token_bytes(32)), proof.model_id
     )
-    forged = generate_proof(rogue, proof.score, proof.triple, proof.model_id)
+    forged = generate_proof(rogue, proof.score, proof.triple, proof.model_id,
+                            domain=proof.domain)
     return _clone(
         forged,
         commitment_xy=proof.commitment_xy,  # claim the registered commitment

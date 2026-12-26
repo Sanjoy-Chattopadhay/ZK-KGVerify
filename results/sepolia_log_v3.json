@@ -1,0 +1,566 @@
+{
+  "summary": {
+    "network": "sepolia",
+    "chain_id": 11155111,
+    "contract_version": "v3",
+    "contract_address": "0x05AD66377760689461F975e52DdCE76b7B7c4Af2",
+    "account": "0xA2c65C1F28A20bF1acbdFF54c4DFEea669183b5B",
+    "deployment": {
+      "contract_address": "0x05AD66377760689461F975e52DdCE76b7B7c4Af2",
+      "deploy_tx": "59c93801f58112ad92aedff68f889c156aa16781d6ebda5dbfb9fc10298b970c",
+      "deploy_block": 12418548,
+      "deploy_gas_used": 10595155,
+      "deploy_cost_wei": 15893067073804590,
+      "contract_version": "v3",
+      "deploy_cost_eth": 0.01589306707380459
+    },
+    "num_tx": 30,
+    "total_gas_used": 28977642,
+    "avg_gas_per_tx": 965921.4,
+    "first_tx_gas": 1155241,
+    "steady_state_avg_gas": 959393.1379310344,
+    "steady_state_std_gas": 9.065752675947577,
+    "min_gas_per_tx": 959377,
+    "max_gas_per_tx": 1155241,
+    "total_cost_wei": 43467165950503067,
+    "total_cost_eth": 0.04346716595050307,
+    "avg_cost_per_tx_eth": 0.001448905531683435,
+    "avg_latency_s": 11.352079741160075,
+    "median_latency_s": 11.027843117713928,
+    "all_tx_succeeded": true
+  },
+  "transactions": [
+    {
+      "record_id": 0,
+      "tx_hash": "4c94ea2d3273ad01c047cf6d4682c849d785d363b08932e497d65a55413a7151",
+      "block_number": 12418550,
+      "gas_used": 1155241,
+      "effective_gas_price_wei": 1500031137,
+      "cost_wei": 1732897470739017,
+      "latency_s": 6.625247955322266,
+      "verified": true,
+      "triple": [
+        1934,
+        104,
+        8021
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 1,
+      "tx_hash": "972e00fedaa2d7ed2e2f4043f50dfc917e64a703aa227cd03f736a0bbabc49dc",
+      "block_number": 12418551,
+      "gas_used": 959377,
+      "effective_gas_price_wei": 1500030589,
+      "cost_wei": 1439094846383053,
+      "latency_s": 11.769949436187744,
+      "verified": true,
+      "triple": [
+        477,
+        34,
+        9265
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 2,
+      "tx_hash": "40e20adf332a0313953ab10f544aced9684fd8f37cc2716e8042febfb4d129f3",
+      "block_number": 12418552,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500030119,
+      "cost_wei": 1439130396198719,
+      "latency_s": 10.783345460891724,
+      "verified": true,
+      "triple": [
+        13034,
+        203,
+        1811
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 3,
+      "tx_hash": "866927d2cf07a900f1182398dc8a04105355dd261dfec9ab803244e3db5b1fb7",
+      "block_number": 12418553,
+      "gas_used": 959377,
+      "effective_gas_price_wei": 1500029541,
+      "cost_wei": 1439093840955957,
+      "latency_s": 12.68972659111023,
+      "verified": true,
+      "triple": [
+        12692,
+        149,
+        2820
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 4,
+      "tx_hash": "fa0be2908e23c12864fdc1ccf355babf15c4ee3eef69a67374d5675484cf60ca",
+      "block_number": 12418554,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500029006,
+      "cost_wei": 1439129328385406,
+      "latency_s": 15.914909362792969,
+      "verified": true,
+      "triple": [
+        9182,
+        11,
+        669
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 5,
+      "tx_hash": "32b821973009c29f8202398db131b63c126ba1480fbaba4b7d734787e465905b",
+      "block_number": 12418555,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500028714,
+      "cost_wei": 1439129048240314,
+      "latency_s": 9.50456714630127,
+      "verified": true,
+      "triple": [
+        5258,
+        6,
+        725
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 6,
+      "tx_hash": "55834f021b9c14aa9d58846a49724721c3ac9e0a2dd31135e4d6e557945cbb14",
+      "block_number": 12418556,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500027724,
+      "cost_wei": 1439128098433324,
+      "latency_s": 6.929954528808594,
+      "verified": true,
+      "triple": [
+        7835,
+        68,
+        5697
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 7,
+      "tx_hash": "3fbc05308d706feb9cfbbebc48d189bb4fb4311a4cbe30f3a01653d9113f5ec1",
+      "block_number": 12418557,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500027520,
+      "cost_wei": 1439127902715520,
+      "latency_s": 10.637989521026611,
+      "verified": true,
+      "triple": [
+        13108,
+        138,
+        10559
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 8,
+      "tx_hash": "d89e4e7c9bac68736958a9729832e15830291781d48d65be90c93c4b3646f70d",
+      "block_number": 12418558,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500026998,
+      "cost_wei": 1439127401908198,
+      "latency_s": 11.547924757003784,
+      "verified": true,
+      "triple": [
+        9571,
+        79,
+        12531
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 9,
+      "tx_hash": "6c2ff3dd85124b13516ff51ae94c019e5377fb684576d963a1387f0b936cfe13",
+      "block_number": 12418559,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500026744,
+      "cost_wei": 1439127158220344,
+      "latency_s": 10.612866401672363,
+      "verified": true,
+      "triple": [
+        1192,
+        189,
+        14406
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 10,
+      "tx_hash": "60cdc83a4d85e0a1c9b0989a7ffeef7542b803b466aa052c274be644bdcb10fe",
+      "block_number": 12418560,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500026290,
+      "cost_wei": 1439108722336810,
+      "latency_s": 11.668898582458496,
+      "verified": true,
+      "triple": [
+        4471,
+        129,
+        13829
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 11,
+      "tx_hash": "71c2d27bd2764e3c91a66a1e20d2695e9b8b1e7c6d68b521abc335d811f68d8d",
+      "block_number": 12418561,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500026134,
+      "cost_wei": 1439126572985734,
+      "latency_s": 11.133907556533813,
+      "verified": true,
+      "triple": [
+        6172,
+        89,
+        10717
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 12,
+      "tx_hash": "b1ee8d005bf3eed5fe1cb0095530aa563aee392ad2aa57dd801ac088447e519e",
+      "block_number": 12418562,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500025365,
+      "cost_wei": 1439107834901985,
+      "latency_s": 12.016691446304321,
+      "verified": true,
+      "triple": [
+        3106,
+        140,
+        13143
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 13,
+      "tx_hash": "a84198fa366fe8b88080f2844c5223fd1cb48b3b3a35431f5b437428587213d0",
+      "block_number": 12418563,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500025009,
+      "cost_wei": 1439107493359501,
+      "latency_s": 9.466309785842896,
+      "verified": true,
+      "triple": [
+        10626,
+        79,
+        5390
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 14,
+      "tx_hash": "2ffa9e79e3f5dc4355cd9ffd8ebcceaa0414c89f5fd2ac5685ce41b4bd351432",
+      "block_number": 12418564,
+      "gas_used": 959377,
+      "effective_gas_price_wei": 1500023411,
+      "cost_wei": 1439087959974947,
+      "latency_s": 11.236828088760376,
+      "verified": true,
+      "triple": [
+        8305,
+        227,
+        6275
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 15,
+      "tx_hash": "8212e44b46113d9a3f2959224060612d06c9436946248d54ffd66004b2ea4a70",
+      "block_number": 12418565,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500022897,
+      "cost_wei": 1439123467404697,
+      "latency_s": 23.159725666046143,
+      "verified": true,
+      "triple": [
+        12597,
+        3,
+        13140
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 16,
+      "tx_hash": "702d1d62e35b9884146e129f30e822d2a87a4da867e7a9a2fbf15810dfe974f2",
+      "block_number": 12418566,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500023522,
+      "cost_wei": 1439106066748058,
+      "latency_s": 12.161356687545776,
+      "verified": true,
+      "triple": [
+        5211,
+        89,
+        3580
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 17,
+      "tx_hash": "54310aaf5c5ff7125f6b6125db731d6850ffb4651d17153158f4aad218b561e6",
+      "block_number": 12418567,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500023169,
+      "cost_wei": 1439105728083741,
+      "latency_s": 9.68735647201538,
+      "verified": true,
+      "triple": [
+        9819,
+        59,
+        10008
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 18,
+      "tx_hash": "533ddabb15d48133922683d9f762f8140c525affd674059dbda5ebacb8c11032",
+      "block_number": 12418568,
+      "gas_used": 959377,
+      "effective_gas_price_wei": 1500021935,
+      "cost_wei": 1439086543934495,
+      "latency_s": 11.763788938522339,
+      "verified": true,
+      "triple": [
+        8254,
+        188,
+        10416
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 19,
+      "tx_hash": "05db90b045ee9103f153a24586b96b2d455973ce93d15cd4f9ee5517c3b7a6d7",
+      "block_number": 12418569,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500022159,
+      "cost_wei": 1439122759366759,
+      "latency_s": 10.997052907943726,
+      "verified": true,
+      "triple": [
+        926,
+        102,
+        4477
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 20,
+      "tx_hash": "06af78de2e95e3f8776902250a8ccc1075da416990d0216d09cb56ac18f0703b",
+      "block_number": 12418570,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500021737,
+      "cost_wei": 1439122354499537,
+      "latency_s": 11.575454473495483,
+      "verified": true,
+      "triple": [
+        1082,
+        227,
+        10311
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 21,
+      "tx_hash": "9ab9279bf96e1190b41faa4fadc665cb5f4b12718f8a35a2829c17bc315750e9",
+      "block_number": 12418571,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500021385,
+      "cost_wei": 1439122016790385,
+      "latency_s": 10.665256977081299,
+      "verified": true,
+      "triple": [
+        13081,
+        114,
+        4904
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 22,
+      "tx_hash": "419b3d186e8fb83789b12371fd8679a7d1da44bb1ca7dbaaa2e71ee08bd266ac",
+      "block_number": 12418572,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500020715,
+      "cost_wei": 1439103373743135,
+      "latency_s": 10.608319282531738,
+      "verified": true,
+      "triple": [
+        11997,
+        102,
+        13950
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 23,
+      "tx_hash": "15c435403d8430f20a0efeb15074b7f46fcab42dac538f935f0587e3123c3361",
+      "block_number": 12418573,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500020255,
+      "cost_wei": 1439120932667255,
+      "latency_s": 12.587437152862549,
+      "verified": true,
+      "triple": [
+        9470,
+        38,
+        4438
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 24,
+      "tx_hash": "9c70c712da75ed567f235fcd4a303a8f54701ff60687ad1c4f7effb2c490866e",
+      "block_number": 12418574,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500020086,
+      "cost_wei": 1439102770287454,
+      "latency_s": 14.627172470092773,
+      "verified": true,
+      "triple": [
+        13923,
+        127,
+        12970
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 25,
+      "tx_hash": "24452136fb1aafab1ae10609225fc30dc0b88c75cd511e1b1c35768557de5aa7",
+      "block_number": 12418575,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500019628,
+      "cost_wei": 1439120331122828,
+      "latency_s": 8.957133769989014,
+      "verified": true,
+      "triple": [
+        10416,
+        124,
+        13914
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 26,
+      "tx_hash": "8a0891d1d1c45b5acf61e383ce3bd3313e7f4a4d310fd33e201b320155d54ddd",
+      "block_number": 12418576,
+      "gas_used": 959377,
+      "effective_gas_price_wei": 1500018913,
+      "cost_wei": 1439083644697201,
+      "latency_s": 9.190236330032349,
+      "verified": true,
+      "triple": [
+        4314,
+        12,
+        9086
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 27,
+      "tx_hash": "1e96524b711ec37535168211402363d37594454980e954a4e95f3218c7779237",
+      "block_number": 12418577,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500018729,
+      "cost_wei": 1439101468396581,
+      "latency_s": 10.834959745407104,
+      "verified": true,
+      "triple": [
+        7417,
+        89,
+        11881
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 28,
+      "tx_hash": "ee2bcac92d6ceb20d23acf7b9cb3701d63d9862654eb0c1b88c52c1843f5d0be",
+      "block_number": 12418578,
+      "gas_used": 959389,
+      "effective_gas_price_wei": 1500018767,
+      "cost_wei": 1439101504853363,
+      "latency_s": 10.149391412734985,
+      "verified": true,
+      "triple": [
+        13056,
+        215,
+        981
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    },
+    {
+      "record_id": 29,
+      "tx_hash": "d2c847d41dbefb6eca5555216580fa702d575a025d215eb36c3b6db21c33ddcb",
+      "block_number": 12418579,
+      "gas_used": 959401,
+      "effective_gas_price_wei": 1500018149,
+      "cost_wei": 1439118912168749,
+      "latency_s": 11.05863332748413,
+      "verified": true,
+      "triple": [
+        4611,
+        85,
+        14342
+      ],
+      "model_id": "CompGCN",
+      "status": 1
+    }
+  ],
+  "context": {
+    "contract_version": "v3",
+    "proof_source": "the 30 real CompGCN predictions of the V2 log, re-proved for V3",
+    "v2_contract": "0x22199e2BFCc9f47278892eEE3386f4Bd78F44bd3",
+    "model": "CompGCN",
+    "model_fingerprint": "409d45ab62b299d9b68f8b01cc4a0c96b6751394f5a3bbb8374f97c05b5fd0e8",
+    "registration": {
+      "already_registered": false,
+      "tx_hash": "127f76db957fe11ec31fb07909f50c0260df53061c82dc6fc886e163227aeec5",
+      "block_number": 12418549,
+      "gas_used": 598007,
+      "cost_wei": 897029407187319,
+      "latency_s": 10.133831977844238,
+      "weight_digest": "409d45ab62b299d9b68f8b01cc4a0c96b6751394f5a3bbb8374f97c05b5fd0e8",
+      "commitment_xy": [
+        15073586610946461015051294105390569715627051020838432908492559388386653845745,
+        9816461583017530392722422814267254544743869770011485190311917042988163785373
+      ]
+    },
+    "verify_only_gas": 50665,
+    "finished_utc": "2026-12-26T20:11:36Z"
+  }
+}

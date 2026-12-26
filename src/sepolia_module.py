@@ -85,8 +85,8 @@ class SepoliaBackend:
         chain_id: int = CHAIN_ID,
         max_priority_fee_gwei: float = 1.5,
     ):
-        if version not in ("v1", "v2"):
-            raise ValueError("version must be 'v1' or 'v2'")
+        if version not in ("v1", "v2", "v3"):
+            raise ValueError("version must be 'v1', 'v2' or 'v3'")
         self.version = version
         self.chain_id = chain_id
         self.max_priority_fee_gwei = max_priority_fee_gwei
@@ -145,9 +145,22 @@ class SepoliaBackend:
         raise RuntimeError("No usable Sepolia RPC.\n  " + "\n  ".join(errors))
 
     def _load_contract(self):
+        if self.version == "v3":
+            return compile_contract("ZKKGVerifyV3.sol", "ZKKGVerifyV3")
         if self.version == "v2":
             return compile_contract("ZKKGVerifyV2.sol", "ZKKGVerifyV2")
         return compile_contract("ZKKGVerify.sol", "ZKKGVerify")
+
+    @property
+    def verifies_on_chain(self) -> bool:
+        return self.version in ("v2", "v3")
+
+    def domain(self) -> bytes:
+        """Deployment binding of the V3 challenge; empty for V1/V2."""
+        if self.version != "v3":
+            return b""
+        from .zkp_module import deployment_domain
+        return deployment_domain(self.chain_id, self.contract.address)
 
     # ---------- transaction plumbing ----------
 
@@ -188,12 +201,15 @@ class SepoliaBackend:
 
     def deploy(self) -> DeploymentInfo:
         Contract = self.w3.eth.contract(abi=self.abi, bytecode=self.bytecode)
+        # Estimated, not fixed: Sepolia's later upgrades priced contract creation
+        # far above the August 2026 cost (V2: 1.33M gas then, ~9.4M estimated now).
+        gas = int(Contract.constructor().estimate_gas({"from": self.address}) * 1.2)
         tx = Contract.constructor().build_transaction(
             {
                 "from": self.address,
                 "nonce": self._get_nonce(),
                 "chainId": self.chain_id,
-                "gas": 2_500_000,
+                "gas": gas,
                 **self._fee_fields(),
             }
         )
@@ -235,7 +251,7 @@ class SepoliaBackend:
         A mismatch would make every locally generated proof fail on-chain for
         a reason that looks like a crypto bug, so it is worth one call.
         """
-        if self.version != "v2":
+        if not self.verifies_on_chain:
             return
         from .zkp_module import H_X, H_Y
 
@@ -257,7 +273,7 @@ class SepoliaBackend:
         for no visible reason, so it is worth two eth_calls before spending
         gas on a batch.
         """
-        if self.version != "v2":
+        if not self.verifies_on_chain:
             return
         from .zkp_module import hash_challenge
 
@@ -277,7 +293,7 @@ class SepoliaBackend:
         ).call()
         e_off = hash_challenge(
             proof.commitment_xy, proof.announcement_xy,
-            proof.prediction_hash, proof.model_id,
+            proof.prediction_hash, proof.model_id, self.domain(),
         )
         if e_on != e_off:
             raise RuntimeError(
@@ -308,7 +324,7 @@ class SepoliaBackend:
         weights. Registration is single-shot per modelId on-chain, so a
         repeat run against the same contract reuses the existing entry.
         """
-        if self.version != "v2":
+        if not self.verifies_on_chain:
             return {}
         if self.contract is None:
             raise RuntimeError("Call deploy() or attach() first.")
@@ -328,11 +344,17 @@ class SepoliaBackend:
             return {"already_registered": True, "registered_at_block": at_block,
                     "gas_used": 0}
 
-        fn = self.contract.functions.registerModel(
+        reg_args = [
             mid,
             list(model_commitment.commitment_xy),
             bytes.fromhex(model_commitment.weight_digest),
-        )
+        ]
+        if self.version == "v3":
+            # Proof of knowledge of the opening, bound to this sender and deployment.
+            from .zkp_module import registration_proof
+            rp = registration_proof(model_commitment, self.domain(), self.address)
+            reg_args.append([rp["A"][0], rp["A"][1], rp["sv"], rp["sr"]])
+        fn = self.contract.functions.registerModel(*reg_args)
         tx = fn.build_transaction(
             {
                 "from": self.address,
@@ -359,7 +381,7 @@ class SepoliaBackend:
 
     def estimate_verify_gas(self, proof) -> Optional[int]:
         """Gas for verification alone, with no storage write (V2 only)."""
-        if self.version != "v2":
+        if not self.verifies_on_chain:
             return None
         a = proof.solidity_args()
         return self.contract.functions.verifyProof(
@@ -371,7 +393,7 @@ class SepoliaBackend:
             raise RuntimeError("Call deploy() or attach() first.")
 
         a = proof.solidity_args()
-        if self.version == "v2":
+        if self.verifies_on_chain:
             fn = self.contract.functions.verifyAndLog(
                 a["modelId"], a["triple"], a["score"],
                 a["A"], a["sv"], a["sr"], a["aux"],
@@ -388,8 +410,8 @@ class SepoliaBackend:
         try:
             gas = int(fn.estimate_gas({"from": self.address}) * 1.25)
         except Exception as exc:  # noqa: BLE001
-            # For V2 a failing estimate means the chain rejected the proof.
-            if self.version == "v2":
+            # For V2/V3 a failing estimate means the chain rejected the proof.
+            if self.verifies_on_chain:
                 raise RuntimeError(
                     f"On-chain verification rejected this proof: {exc}"
                 ) from exc

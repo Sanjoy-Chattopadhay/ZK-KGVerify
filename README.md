@@ -81,6 +81,7 @@ run_all.py                  single entry point; all stages
 contracts/
   ZKKGVerify.sol            V1: logs a caller-asserted boolean (baseline)
   ZKKGVerifyV2.sol          V2: registry + on-chain Schnorr verification
+  ZKKGVerifyV3.sol          V3: V2 + proofs bound to chain/contract, registration bound to sender
 src/
   zkp_module.py             BN128 crypto, commitments, proofs, adversaries
   sepolia_module.py         deploy, register, submit, measure
@@ -180,6 +181,34 @@ collected in [`EVIDENCE.md`](EVIDENCE.md).
 
 The deployment gas is the quickest way to tell the two contracts apart:
 V1, which does *not* verify, costs 545,765. V2 costs 1,325,277.
+
+### V3 (December 2026): replay and registration front-running closed
+
+V3 puts `block.chainid` and `address(this)` into every challenge, so a proof is
+accepted by one deployment only, and `registerModel` takes a Schnorr proof of
+the commitment's opening bound to `msg.sender`, so a copied registration
+reverts. `python tools/test_onchain_v3.py` runs 20 checks in the in-memory EVM
+(all pass, `results/onchain_verifier_test_v3.json`); it costs +25,499 gas once
+at registration and +481 gas per record over V2.
+
+`tools/sepolia_v3.py` re-proves the same 30 predictions recorded on V2 and logs
+them on a fresh V3 deployment (`--dry-run` needs no key):
+
+| Artefact | Value | Sepolia Etherscan |
+|---|---|---|
+| Contract | `ZKKGVerifyV3` `0x05AD66377760689461F975e52DdCE76b7B7c4Af2` | [Contract page](https://sepolia.etherscan.io/address/0x05AD66377760689461F975e52DdCE76b7B7c4Af2) |
+| Deployment | 10,595,155 gas | [↗](https://sepolia.etherscan.io/tx/0x59c93801f58112ad92aedff68f889c156aa16781d6ebda5dbfb9fc10298b970c) |
+| Model registration (with proof) | 598,007 gas | [↗](https://sepolia.etherscan.io/tx/0x127f76db957fe11ec31fb07909f50c0260df53061c82dc6fc886e163227aeec5) |
+| Records | 30 `verifyAndLog`, all chain-verified | [Events tab](https://sepolia.etherscan.io/address/0x05AD66377760689461F975e52DdCE76b7B7c4Af2#events) |
+| Gas, steady state | 959,393 per record | — |
+| Total cost | 0.04347 ETH (testnet) | — |
+
+These gas figures are **not comparable** with the V2 table above. Sepolia
+activated the Glamsterdam upgrade on 6 October 2026, which reprices state
+creation and access ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037),
+[EIP-8038](https://eips.ethereum.org/EIPS/eip-8038)); a new storage slot now
+costs 97,920 gas instead of 20,000. The like-for-like V1/V2/V3 comparison is the
+in-memory EVM run above. Full log: `results/sepolia_log_v3.json`.
 
 ### Verify the on-chain claims yourself (no setup, ~60 s)
 

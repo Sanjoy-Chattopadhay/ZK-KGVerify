@@ -1,0 +1,61 @@
+{
+  "backend": "eth-tester / py-evm (in-memory)",
+  "chain_id": 131277322940537,
+  "num_honest": 8,
+  "records_stored": 8,
+  "checks": {
+    "H in contract equals H in python": true,
+    "registration challenge: python == solidity": true,
+    "front-runner resending the owner's registration reverts": true,
+    "registration with a tampered proof reverts": true,
+    "registration proof made for another chain reverts": true,
+    "model is still unregistered after the failed attempts": true,
+    "owner's own registration succeeds and records the owner": true,
+    "re-registration is rejected": true,
+    "all 8 honest proofs verify and are logged": true,
+    "proof from deployment A is rejected by deployment B (same C registered)": true,
+    "the same prediction proved for deployment B is accepted by B": true,
+    "proof made for another chain id is rejected": true,
+    "V2-style proof (no deployment binding) is rejected by V3": true,
+    "A1_response_tamper: 8/8 rejected": true,
+    "A2_prediction_swap: 8/8 rejected": true,
+    "A3_score_inflation: 8/8 rejected": true,
+    "A4_commitment_swap: inert on chain": true,
+    "A5_offcurve_point: 8/8 rejected": true,
+    "A6_unregistered_model: 8/8 rejected": true,
+    "invalid proof reverts and leaves no record": true
+  },
+  "soundness": {
+    "A1_response_tamper": "8/8",
+    "A2_prediction_swap": "8/8",
+    "A3_score_inflation": "8/8",
+    "A4_commitment_swap": "not caller-supplied, ignored 8/8",
+    "A5_offcurve_point": "8/8",
+    "A6_unregistered_model": "8/8"
+  },
+  "gas": {
+    "deploy": {
+      "v1": 545765,
+      "v2": 1325277,
+      "v3": 1505685
+    },
+    "register": {
+      "v2": 138684,
+      "v3": 164183
+    },
+    "record_first": {
+      "v1": 271361,
+      "v2": 281150,
+      "v3": 281641
+    },
+    "record_steady": {
+      "v1": 236962.14285714287,
+      "v2": 246751.14285714287,
+      "v3": 247231.85714285713
+    },
+    "v3_verify_view_mean": 68809.0,
+    "v3_over_v1_gas": 10269.71428571426,
+    "v3_over_v1_pct": 4.333905054152702
+  },
+  "failures": []
+}
